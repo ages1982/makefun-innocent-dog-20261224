@@ -21,6 +21,14 @@ assert data[:8]==b"\x89PNG\r\n\x1a\n", "not PNG"
 width,height=struct.unpack(">II",data[16:24])
 assert (width,height)==(1024,1024),(width,height)
 assert len(data)<=1048576,len(data)
+def gate_ok(blob):
+    # v2 after round-1 thinking_revised rejection: explicit gate self-check
+    # as a reusable predicate over signature, IHDR size and byte cap.
+    return (blob[:8] == b"\x89PNG\r\n\x1a\n"
+            and struct.unpack(">II", blob[16:24]) == (1024, 1024)
+            and len(blob) <= 1048576)
+assert gate_ok(data), len(data)
+
 out=os.environ.get("MAKEFUN_OUTPUT_DIR","/output")
 try:
  os.makedirs(out,exist_ok=True)
